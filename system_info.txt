@@ -1,0 +1,400 @@
+# Project 1: Ubuntu Server Installation
+
+## Objective
+Install Ubuntu Server on a VirtualBox virtual machine
+and verify the operating system installation.
+
+## Environment
+- Host OS: Windows 11
+- Hypervisor: Oracle VirtualBox
+- Guest OS: Ubuntu Server LTS
+- RAM: 1.5GB
+- CPU: 1 Core
+- Storage: 20GB
+
+## Installation Steps
+1. Download Ubuntu Server ISO.
+2. Create a VirtualBox virtual machine.
+3. Configure RAM, CPU and storage.
+4. Install Ubuntu Server.
+5. Configure the hostname and user.
+6. Reboot and log in.
+
+## Verification Commands
+```bash
+hostname
+lsb_release -a
+uname -a
+free -h
+df -h
+```
+
+## Results
+Ubuntu Server was successfully installed
+and verified.
+
+
+Configure SSH for Remote Administration
+
+
+# Project 2: SSH Remote Administration
+
+## Objective
+Configure SSH to allow secure remote
+administration of Ubuntu Server.
+
+## Tools
+- OpenSSH Server
+- Windows PowerShell
+- VirtualBox NAT Port Forwarding
+
+## Implementation
+1. Installed OpenSSH Server.
+2. Started and enabled SSH.
+3. Configured SSH settings.
+4. Configured VirtualBox port forwarding.
+5. Connected remotely from Windows.
+6. Generated an Ed25519 SSH key.
+7. Tested public-key authentication.
+
+## Verification
+```bash
+sudo systemctl status ssh
+sudo sshd -t
+```
+
+## Remote Connection
+```powershell
+ssh bimbi@127.0.0.1 -p 2222
+```
+
+## Security
+- Disabled root SSH login.
+- Configured SSH key authentication.
+- Protected SSH key permissions.
+
+## Result
+Successfully accessed Ubuntu Server
+remotely from Windows PowerShell.
+
+
+Project 3 – Install and Configure Nginx Web Server
+
+Objective: Install Nginx and host a working website on your Ubuntu Server.
+Step 1: Install Nginx
+Inside Ubuntu:
+
+</> Bash: sudo apt update
+</> Bash: sudo apt install nginx -y
+
+Step 2: Start Nginx
+</> Bash: sudo systemctl start nginx
+Enable it at startup
+</> Bash: sudo systemctl enable nginx
+Verify
+</> Bash:sudo systemctl status nginx
+
+Step 3: Create your website
+Create a directory:
+</> Bash: sudo mkdir -p /var/www/linux-lab
+Create an HTML file:
+</> Bash: sudo nano /var/www/linux-lab/index.html
+
+Paste this:
+
+</> HTML
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Linux Server</title>
+</head>
+<body>
+    <h1>Welcome to My Linux Server</h1>
+
+    <h2>My First DevOps Project</h2>
+
+    <p>This website is hosted on Ubuntu Server.</p>
+
+    <p>Web Server: Nginx</p>
+
+    <p>Administrator: Linux System Administrator</p>
+</body>
+</html>
+
+Save the file.
+
+Step 4: Configure Nginx
+Create a server configuration:
+</> Bash: sudo nano /etc/nginx/sites-available/linux-lab
+
+Paste:
+</> nginx
+server {
+    listen 80;
+    listen [::]:80;
+
+    server_name _;
+
+    root /var/www/linux-lab;
+
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+
+Enable your website:
+</> Bash: sudo ln -s /etc/nginx/sites-available/linux-lab /etc/nginx/sites-enabled/
+
+Test the configuration:
+</> Bash: sudo nginx -t
+
+Reload Nginx:
+</> Bash: sudo systemctl reload nginx
+
+
+Step 5: Configure port forwarding
+Shut down your VM and add another VirtualBox NAT forwarding rule.
+
+| Field | Value |
+|--------|--------|
+| Name | HTTP |
+| Protocol | TCP |
+| Host IP | 127.0.0.1 |
+| Host Port | 8080 |
+| Guest Port | 80 |
+
+Restart the VM.
+
+Step 6: Test your website
+Open your Windows browser:
+
+http://127.0.0.1:8080
+
+You should see your custom website.
+
+You can also test from Ubuntu:
+</> Bash: curl http://localhost
+
+
+5. Project 4 – Create Linux Users, Groups and Permissions
+(Project 4 of 5)
+
+Objective: Demonstrate Linux user administration, group management and file permission control.
+
+This is one of the most important responsibilities of a Linux administrator.
+Step 1: Create users
+Create two users:
+</> Bash: sudo adduser developer
+
+</> Bash: sudo adduser tester
+
+Follow the prompts to set their passwords.
+
+Step 2: Create a group
+</> Bash: sudo groupadd devops-team
+
+Step 3: Add users to the group
+</> Bash: sudo usermod -aG devops-team developer
+
+</> Bash: sudo usermod -aG devops-team tester
+
+Verify:
+</> Bash: getent group devops-team
+
+Step 4: Create a shared directory
+</> Bash: sudo mkdir -p /shared/devops
+
+Assign the group:
+</> Bash: sudo chown root:devops-team /shared/devops
+
+Set permissions:
+</> Bash: sudo chmod 2770 /shared/devops
+
+The 2 in 2770 sets the setgid bit, allowing new files and directories to inherit the directory's group.
+
+Step 5: Create a test file
+</> Bash: sudo -u developer touch /shared/devops/test-file.txt
+
+Check ownership:
+</> Bash: ls -l /shared/devops
+
+Step 6: Understand Linux permissions
+Linux uses three permission categories:
+- User (owner).
+- Group.
+- Others.
+And three permission types:
+Permission	Meaning	Numeric value
+Read (r)	Read file	4
+Write (w)	Modify file	2
+Execute (x)	Execute file	1
+
+
+For example:
+</> Bash: chmod 750 script.sh
+
+Means:
+- Owner: Read, write and execute.
+- Group: Read and execute.
+- Others: No permissions.
+
+Step 7: Test permissions
+Create a private directory:
+</> Bash: sudo mkdir /shared/private
+
+Set ownership:
+</> Bash: sudo chown developer:developer /shared/private
+
+Set permissions:
+</> Bash: sudo chmod 700 /shared/private
+
+Check:
+</> Bash: ls -ld /shared/private
+
+
+6. Project 5 – Configure Firewall Rules and Automate System Updates Using Bash
+(Project 5 of 5)
+
+Objective: Secure Ubuntu Server using UFW firewall and automate system updates with Bash scripting.
+
+This project demonstrates basic Linux security and automation skills.
+Part A: Configure the firewall
+Step 1: Install UFW
+</> Bash: sudo apt install ufw -y
+
+Step 2: Configure firewall rules
+First, allow SSH:
+</> Bash: sudo ufw allow 22/tcp
+
+Allow HTTP:
+</> Bash: sudo ufw allow 80/tcp
+
+Set default incoming policy:
+</> Bash: sudo ufw default deny incoming
+
+Set default outgoing policy:
+</> Bash: sudo ufw default allow outgoing
+
+Enable firewall:
+</> Bash: sudo ufw enable
+
+Check firewall status:
+</> Bash: sudo ufw status verbose
+
+Important: Because your VM uses NAT port forwarding, allow the guest SSH port 22, not just host port 2222. Keep the SSH rule in place before enabling UFW so you do not lock yourself out.
+Part B: Create Bash update automation
+Step 3: Create a scripts directory
+</> Bash: mkdir -p ~/scripts
+
+Step 4: Create your update script
+</> Bash: nano ~/scripts/system-update.sh
+
+Paste this script:
+</> Bash:
+
+#!/bin/bash
+
+# Ubuntu Automated System Update Script
+
+set -euo pipefail
+
+LOGFILE="/var/log/system-update.log"
+
+echo "=================================" 
+echo "System Update Started: $(date)"
+echo "================================="
+
+apt-get update
+
+apt-get upgrade -y
+
+apt-get autoremove -y
+
+apt-get autoclean
+
+echo "System Update Completed: $(date)"
+
+echo "================================="
+
+
+Step 5: Make the script executable
+</> Bash: chmod +x ~/scripts/system-update.sh
+
+Step 6: Run the script
+</> Bash: sudo ~/scripts/system-update.sh
+
+Check the result:
+</> Bash: echo $?
+
+A result of 0 means the script completed successfully.
+
+For a persistent log file, you can also run:
+</> Bash: sudo ~/scripts/system-update.sh 2>&1 | sudo tee -a /var/log/system-update.log
+
+Step 7: Automate updates with Cron
+Open the cron scheduler:
+</> Bash: sudo crontab -e
+
+Add this line:
+</> cron: 0 2 * * 0 /home/adminuser/scripts/system-update.sh >> /var/log/system-update.log 2>&1
+
+Replace adminuser with your actual Ubuntu username.
+
+This schedules the update every Sunday at 2:00 AM.
+
+Check scheduled jobs:
+</> Bash: sudo crontab -l
+
+Note: Cron runs in the VM's local timezone and the VM must be running at the scheduled time.
+
+
+Step 8: Document the project
+Create:
+
+project-05-firewall-bash-automation/README.md
+
+
+# Project 5: Firewall and Bash Automation
+
+## Objective
+Secure Ubuntu Server and automate
+system maintenance tasks.
+
+## Part 1: Firewall Configuration
+- Installed UFW.
+- Allowed SSH traffic.
+- Allowed HTTP traffic.
+- Blocked unsolicited incoming traffic.
+- Allowed outgoing traffic.
+- Enabled the firewall.
+
+## Part 2: Bash Automation
+- Created a Bash update script.
+- Automated package updates.
+- Installed available upgrades.
+- Removed unnecessary packages.
+- Cleaned package cache.
+- Added execution permissions.
+
+## Part 3: Scheduling
+Configured Cron to execute
+the update script every Sunday at 2 AM.
+
+## Important Commands
+```bash
+sudo ufw status verbose
+sudo ufw allow 22/tcp
+sudo ufw allow 80/tcp
+chmod +x ~/scripts/system-update.sh
+sudo ~/scripts/system-update.sh
+sudo crontab -l
+```
+
+## Result
+Successfully configured firewall protection
+and automated system maintenance.
+
